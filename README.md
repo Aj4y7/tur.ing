@@ -4,6 +4,14 @@ Real-time 2D Gray-Scott reaction-diffusion solver written in C++17, SFML 3, and 
 
 Peaks at ~1.43 billion cell updates/sec on an 8-core Ryzen 7 5800H.
 
+
+
+https://github.com/user-attachments/assets/65e87d8c-0c7b-4abe-a05b-2e6d51c472f7
+
+
+
+
+
 ## The Model
 
 Two chemicals $U$ and $V$ diffuse across a 2D grid and react according to:
