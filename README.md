@@ -4,15 +4,9 @@ Real-time 2D Gray-Scott reaction-diffusion solver written in C++17, SFML 3, and 
 
 Peaks at ~1.43 billion cell updates/sec on an 8-core Ryzen 7 5800H.
 
-
-
-https://github.com/user-attachments/assets/f9433a53-385c-45bf-96c9-5f74b934d33a
-
-
-
-
-
-
+<p align="center">
+  <img src="assets/demo.webp" alt="tur.ing demo" width="360" />
+</p>
 
 ## The Model
 
@@ -31,7 +25,7 @@ With $D_u = 1.0$, $D_v = 0.5$, and $\Delta t = 1.0$, changing just the feed rate
 
 - **Memory layout:** Four flat 1D `std::vector<float>` ping-pong buffers (`u_`, `v_`, `uNext_`, `vNext_`). Separate read/write buffers (Jacobi iteration) avoid data races under OpenMP, and `std::swap` flips them in $O(1)$ per step.
 - **Stencil & parallelism:** 9-point periodic Laplacian (cardinal `0.2`, diagonal `0.05`, center `-1.0`) traversed row-major with `#pragma omp parallel for schedule(static)` on the outer loop.
-- **Rendering:** Maps $V$ on the `400x400` grid through a `constexpr` 256-entry Inferno LUT into a preallocated RGBA buffer, uploaded with one `sf::Texture::update()` call per frame and scaled 2x to an `800x800` window. Zero heap allocations inside the main loop.
+- **Rendering:** Maps $V$ and its spatial gradient $|\nabla V|$ on a native `640x640` grid (1:1 pixels) through a `constexpr` 256-entry bioluminescent LUT into a preallocated RGBA buffer in parallel, uploaded with one `sf::Texture::update()` call per frame. Zero heap allocations inside the main loop.
 - **Loop timing:** Fixed-timestep accumulator decouples physics steps from frame rate, with frame delta clamping to prevent spiral-of-death stalls.
 
 ## Controls
@@ -40,7 +34,9 @@ With $D_u = 1.0$, $D_v = 0.5$, and $\Delta t = 1.0$, changing just the feed rate
 | :---------------- | :---------------------------------------------------------- |
 | Left click / drag | Add chemical $V$                                            |
 | `1` - `5`         | Switch presets (Mitosis, Coral, Waves/Spirals, Maze, Holes) |
+| `D`               | Run demo sequence (Maze → Spirals)                          |
 | `R`               | Reset grid                                                  |
+| `Esc`             | Quit                                                        |
 
 ## Benchmarks
 
@@ -70,7 +66,7 @@ A few things that showed up in the numbers:
 Requires CMake, a C++17 compiler with OpenMP, and SFML 3.
 
 ```bash
-git clone [https://github.com/Aj4y7/tur.ing.git](https://github.com/Aj4y7/tur.ing.git)
+git clone https://github.com/Aj4y7/tur.ing.git
 cd tur.ing
 mkdir build && cd build
 cmake ..

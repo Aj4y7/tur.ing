@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <vector>
 class Turing {
   private:
@@ -19,4 +20,5 @@ class Turing {
     int getWidth() const;
     int getHeight() const;
     void seedSpirals();
+    void seedCenterCluster(std::uint32_t seed = 42);
 };

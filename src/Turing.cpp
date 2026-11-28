@@ -1,7 +1,7 @@
 #include "Turing.hpp"
 #include <algorithm>
+#include <random>
 #include <utility>
-#include <vector>
 
 Turing::Turing(int width, int height)
     : width_(width), height_(height), u_(height * width, 1.0f), v_(height * width, 0.0f), uNext_(height * width, 1.0f),
@@ -93,6 +93,42 @@ void Turing::seedSpirals() {
         for (int x = cx; x < cx + 6; ++x) {
             u_[y * width_ + x] = 0.5f;
             v_[y * width_ + x] = 0.25f;
+        }
+    }
+}
+
+void Turing::seedCenterCluster(std::uint32_t seed) {
+    std::fill(u_.begin(), u_.end(), 1.0f);
+    std::fill(v_.begin(), v_.end(), 0.0f);
+
+    std::mt19937 rng(seed);
+    std::uniform_real_distribution<float> jitter(-0.015f, 0.015f);
+
+    const int cx0 = width_ / 2;
+    const int cy0 = height_ / 2;
+
+    // 5-point symmetric quincunx: center + 4 mirrored satellites
+    constexpr int d = 22;
+    constexpr int offsets[5][3] = {
+        {0, 0, 8},    // center disc (radius 8)
+        {-d, -d, 10}, // top-left
+        {d, -d, 10},  // top-right
+        {-d, d, 10},  // bottom-left
+        {d, d, 10}    // bottom-right
+    };
+
+    for (const auto &[ox, oy, r] : offsets) {
+        const int cx = cx0 + ox;
+        const int cy = cy0 + oy;
+
+        for (int dy = -r; dy <= r; ++dy) {
+            for (int dx = -r; dx <= r; ++dx) {
+                if (dx * dx + dy * dy <= r * r) {
+                    const int idx = (cy + dy) * width_ + (cx + dx);
+                    u_[idx] = 0.50f + jitter(rng);
+                    v_[idx] = 0.25f + jitter(rng);
+                }
+            }
         }
     }
 }
